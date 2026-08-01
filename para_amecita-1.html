@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dusk-1:#1c0f1a;
+    --dusk-2:#3a1730;
+    --dusk-3:#5c2440;
+    --paper:#faf3e6;
+    --paper-shadow:#e9dcc4;
+    --ink:#3a2418;
+    --wine:#7c1f3c;
+    --wine-deep:#5a1329;
+    --gold:#c9a15a;
+    --gold-soft:#e4c98a;
+    --blush:#e7b8bf;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 12%, var(--dusk-3) 0%, transparent 60%),
+      linear-gradient(180deg, var(--dusk-1) 0%, var(--dusk-2) 55%, #24101f 100%);
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    font-family:'EB Garamond', serif;
+    position:relative;
+  }
+
+  /* ambient light motes */
+  .mote{
+    position:absolute;
+    bottom:-5vh;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(228,201,138,.9) 0%, rgba(228,201,138,0) 70%);
+    pointer-events:none;
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    from{transform:translateY(0) translateX(0); opacity:0}
+    10%{opacity:1}
+    90%{opacity:.7}
+    to{transform:translateY(-115vh) translateX(var(--drift,20px)); opacity:0}
+  }
+
+  .stage{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+    padding:24px;
+    z-index:2;
+  }
+
+  .prompt{
+    color:var(--gold-soft);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    font-size:12px;
+    font-family:'EB Garamond', serif;
+    opacity:.85;
+    transition:opacity .6s ease;
+  }
+  .open .prompt{opacity:0}
+
+  /* envelope */
+  #env{
+    position:relative;
+    width:340px;
+    height:230px;
+    cursor:pointer;
+    filter:drop-shadow(0 25px 45px rgba(0,0,0,.5));
+    animation:hover 5s ease-in-out infinite;
+  }
+  @keyframes hover{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}
+  }
+  .open#env{animation:none}
+
+  .body-env{
+    position:absolute; inset:0;
+    background:linear-gradient(160deg,#d9b98c,#c69963 65%,#b8874f);
+    border-radius:4px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+  }
+  .body-env::after{
+    content:'';
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px);
+    border-radius:4px;
+    mix-blend-mode:overlay;
+  }
+  .pocket{
+    position:absolute; left:0; right:0; bottom:0; height:170px;
+    background:linear-gradient(155deg,#c9a06a,#b6864c);
+    clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);
+    border-radius:0 0 4px 4px;
+  }
+  .flap{
+    position:absolute; left:0; right:0; top:0; height:128px;
+    background:linear-gradient(200deg,#e2c295,#c9a05f);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top;
+    transition:transform 1.1s cubic-bezier(.6,0,.3,1);
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+    z-index:6;
+  }
+  .open .flap{transform:rotateX(178deg)}
+
+  .ribbon{
+    position:absolute; left:50%; top:0; width:16px; height:100%;
+    transform:translateX(-50%);
+    background:linear-gradient(90deg,var(--wine-deep),var(--wine) 45%,var(--wine-deep));
+    z-index:5;
+    transition:transform .8s ease .15s, opacity .5s ease .15s;
+  }
+  .open .ribbon{transform:translateX(-50%) translateY(-40px) scaleY(.3); opacity:0}
+
+  .seal{
+    position:absolute; left:50%; top:96px; transform:translate(-50%,0) rotate(0deg);
+    width:52px; height:52px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #9c3157, var(--wine-deep) 70%);
+    display:grid; place-items:center;
+    box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.12);
+    z-index:7;
+    transition:transform .9s cubic-bezier(.6,0,.3,1), opacity .5s ease .3s;
+  }
+  .seal svg{width:26px;height:26px}
+  .open .seal{transform:translate(-50%,-18px) rotate(-35deg); opacity:0}
+
+  .letter{
+    position:absolute; left:20px; top:34px; width:300px;
+    background-color:var(--paper);
+    border-radius:2px;
+    padding:0;
+    box-sizing:border-box;
+    box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 40px rgba(180,140,70,.08);
+    transform:translateY(96px);
+    transition:transform 1.05s cubic-bezier(.5,0,.2,1) .1s, max-height 1.05s cubic-bezier(.5,0,.2,1) .1s;
+    z-index:2;
+    max-height:0;
+    overflow:hidden;
+  }
+  .open .letter{
+    transform:translateY(-188px);
+    max-height:640px;
+    overflow:auto;
+    z-index:8;
+  }
+
+  .letter-inner{
+    position:relative;
+    padding:30px 26px 26px;
+  }
+
+  .letter-inner::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:6px;
+    background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold-soft) 50%,var(--gold) 80%,transparent);
+    opacity:.7;
+  }
+
+  .pocket{ z-index:3; }
+  .body-env{ z-index:1; }
+
+  .letter h2{
+    margin:2px 0 4px;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-style:italic;
+    font-size:30px;
+    color:var(--wine);
+    letter-spacing:.01em;
+  }
+  .letter .kicker{
+    display:block;
+    font-family:'EB Garamond',serif;
+    font-size:11px;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:10px;
+  }
+  .letter p{
+    color:var(--ink);
+    line-height:1.7;
+    font-size:16.5px;
+    margin:0 0 14px;
+  }
+  .signoff{
+    text-align:right;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:19px;
+    color:var(--wine);
+    margin-top:6px;
+  }
+  .flourish{
+    display:block;
+    width:120px;
+    height:14px;
+    margin:2px 0 0 auto;
+    opacity:.75;
+  }
+
+  /* music control */
+  .music-btn{
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    width:52px;height:52px;
+    border-radius:50%;
+    border:1px solid rgba(228,201,138,.4);
+    background:rgba(28,15,26,.6);
+    backdrop-filter:blur(6px);
+    display:grid;place-items:center;
+    cursor:pointer;
+    z-index:20;
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .music-btn:hover{transform:scale(1.06)}
+  .music-btn svg{width:22px;height:22px;stroke:var(--gold-soft);fill:none}
+  .music-btn .bars{display:flex;gap:2px;align-items:flex-end;height:16px}
+  .music-btn .bars span{
+    width:3px;background:var(--gold-soft);border-radius:2px;
+    animation:eq 1s ease-in-out infinite;
+  }
+  .music-btn .bars span:nth-child(1){height:6px;animation-delay:.1s}
+  .music-btn .bars span:nth-child(2){height:14px;animation-delay:.3s}
+  .music-btn .bars span:nth-child(3){height:9px;animation-delay:.5s}
+  .music-btn.muted .bars span{animation-play-state:paused;height:4px}
+  @keyframes eq{0%,100%{height:4px}50%{height:15px}}
+
+  .hint{
+    position:fixed;
+    bottom:26px;
+    left:22px;
+    color:rgba(250,243,230,.55);
+    font-size:11px;
+    letter-spacing:.08em;
+    font-family:'EB Garamond',serif;
+    z-index:20;
+  }
+
+  @media (max-width:400px){
+    #env{width:88vw;height:calc(88vw*0.68)}
+    .letter{width:calc(88vw - 40px); left:16px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #env{animation:none}
+    .mote{animation:none;opacity:0}
+    .flap,.ribbon,.seal,.letter{transition-duration:.4s}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <span class="prompt">Toca el sobre para abrir</span>
+  <div id="env" onclick="toggleEnvelope()">
+    <div class="body-env"></div>
+    <div class="letter">
+    <div class="letter-inner">
+      <span class="kicker">Una carta para ti</span>
+      <h2>Para Ti ❤</h2>
+      <p>No sé si alguna vez encuentres las palabras exactas para describir a una persona especial; yo tampoco las encontré. Pero sí encontré estas líneas para decirte que te quiero muchísimo y que admiro la manera en que iluminas los momentos con tu forma de ser. Hay personas que pasan por la vida sin dejar huella, y hay otras que, sin proponérselo, hacen que los días sean más bonitos. Tú eres una de ellas.</p>
+      <p>Deseo de corazón que cada meta que tengas se cumpla, que nunca te falten razones para sonreír y que, cuando las cosas no salgan bien, recuerdes lo fuerte y valiosa que eres. Si algún día necesitas a alguien que escuche, apoye o simplemente esté ahí, me gustaría ser esa persona. No porque espere algo a cambio, sino porque tu felicidad también me hace feliz.</p>
+      <p>Contigo el tiempo se siente distinto, más ligero. Disfruto muchísimo tu compañía, esas conversaciones que se alargan sin darnos cuenta y los silencios que también se sienten cómodos. No necesito que pase nada especial: simplemente estar cerca de ti ya hace que el día valga la pena.</p>
+      <p>Ojalá sigamos compartiendo más de esos momentos, los pequeños y los grandes. Me gustaría seguir estando ahí, a tu lado, viéndote crecer y celebrando cada cosa buena que te pase. Contigo cerca, todo se siente un poco más en su lugar.</p>
+      <p>Gracias por ser tú. Nunca cambies esa esencia que te hace tan increíble. Ojalá la vida siempre te regale momentos tan bonitos como los que inspiras en los demás.</p>
+      <div class="signoff">Con muchísimo cariño 🌹</div>
+      <svg class="flourish" viewBox="0 0 120 14"><path d="M2 8 C 30 -4, 50 18, 78 6 S 110 2, 118 8" stroke="#7c1f3c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    </div>
+    <div class="pocket"></div>
+    <div class="ribbon"></div>
+    <div class="seal">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-10-9.3C.5 8 2.3 4.5 6 4.5c2 0 3.5 1.1 4.5 2.6C11.5 5.6 13 4.5 15 4.5c3.7 0 5.5 3.5 4 7.2C19.5 16.3 12 21 12 21z" fill="#e4c98a"/></svg>
+    </div>
+    <div class="flap"></div>
+  </div>
+</div>
+
+<button class="music-btn muted" id="musicBtn" onclick="toggleMusic(event)" aria-label="Activar o silenciar música">
+  <div class="bars"><span></span><span></span><span></span></div>
+</button>
+<span class="hint">Sube el volumen 🎵</span>
+
+<script>
+// ---------- floating light motes ----------
+const stageBody = document.body;
+for(let i=0;i<26;i++){
+  const m = document.createElement('div');
+  m.className = 'mote';
+  const size = 3 + Math.random()*5;
+  m.style.width = size+'px';
+  m.style.height = size+'px';
+  m.style.left = Math.random()*100+'vw';
+  m.style.setProperty('--drift', (Math.random()*80-40)+'px');
+  m.style.animationDuration = (9+Math.random()*8)+'s';
+  m.style.animationDelay = (Math.random()*10)+'s';
+  document.body.appendChild(m);
+}
+
+// ---------- envelope open/close ----------
+let opened = false;
+function toggleEnvelope(){
+  opened = !opened;
+  document.getElementById('env').classList.toggle('open', opened);
+  document.querySelector('.stage').classList.toggle('open', opened);
+  if(opened && !musicStarted){ startMusic(); }
+}
+
+// ---------- generative ambient piano music (Web Audio API) ----------
+let audioCtx, masterGain, musicStarted = false, musicOn = false, scheduleTimer;
+const scale = [261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25,587.33,659.25]; // C major-ish, warm
+const padNotes = [130.81,164.81,196.00]; // soft low pad C-E-G
+
+function initAudio(){
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.0001;
+  const delay = audioCtx.createDelay();
+  delay.delayTime.value = 0.45;
+  const feedback = audioCtx.createGain();
+  feedback.gain.value = 0.28;
+  const delayGain = audioCtx.createGain();
+  delayGain.gain.value = 0.35;
+  delay.connect(feedback); feedback.connect(delay);
+  delay.connect(delayGain); delayGain.connect(audioCtx.destination);
+  masterGain.connect(audioCtx.destination);
+  masterGain.connect(delay);
+  window.__delayNode = delay;
+}
+
+function pluckNote(freq, time, dur=1.6, vol=0.16){
+  const osc = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type='sine'; osc2.type='triangle';
+  osc.frequency.value = freq;
+  osc2.frequency.value = freq*2;
+  const g2 = audioCtx.createGain(); g2.gain.value = 0.08;
+  osc2.connect(g2); g2.connect(g);
+  osc.connect(g);
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(vol, time+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, time+dur);
+  g.connect(masterGain);
+  osc.start(time); osc2.start(time);
+  osc.stop(time+dur+0.05); osc2.stop(time+dur+0.05);
+}
+
+function padChord(time, dur=6){
+  padNotes.forEach((f,i)=>{
+    const osc = audioCtx.createOscillator();
+    osc.type='sine';
+    osc.frequency.value = f;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(0.035, time+1.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, time+dur);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(time); osc.stop(time+dur+0.1);
+  });
+}
+
+let step = 0;
+function scheduleMusic(){
+  if(!musicOn) return;
+  const now = audioCtx.currentTime;
+  if(step % 8 === 0){ padChord(now, 7.5); }
+  // gentle wandering melody, mostly stepwise
+  const idx = Math.max(0, Math.min(scale.length-1, 3 + Math.round(Math.sin(step*0.7)*2) + (Math.random()<0.3?1:0)));
+  if(Math.random() < 0.85){
+    pluckNote(scale[idx], now+0.05, 1.9, 0.13);
+  }
+  step++;
+  scheduleTimer = setTimeout(scheduleMusic, 950);
+}
+
+function startMusic(){
+  musicStarted = true;
+  if(!audioCtx) initAudio();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  musicOn = true;
+  masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+  masterGain.gain.linearRampToValueAtTime(1, audioCtx.currentTime+1.2);
+  document.getElementById('musicBtn').classList.remove('muted');
+  scheduleMusic();
+}
+
+function stopMusic(){
+  musicOn = false;
+  clearTimeout(scheduleTimer);
+  if(masterGain){
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime+0.6);
+  }
+  document.getElementById('musicBtn').classList.add('muted');
+}
+
+function toggleMusic(e){
+  e.stopPropagation();
+  if(!musicStarted){ startMusic(); return; }
+  if(musicOn){ stopMusic(); } else {
+    musicOn = true;
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    masterGain.gain.linearRampToValueAtTime(1, audioCtx.currentTime+1);
+    document.getElementById('musicBtn').classList.remove('muted');
+    scheduleMusic();
+  }
+}
+</script>
+</body>
+</html>
